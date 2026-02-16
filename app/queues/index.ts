@@ -6,7 +6,10 @@ let connection: IORedis | null = null;
 export function getRedisConnection(): IORedis {
   if (!connection) {
     const url = process.env.REDIS_URL || "redis://localhost:6379";
-    connection = new IORedis(url, { maxRetriesPerRequest: null });
+    connection = new IORedis(url, {
+      maxRetriesPerRequest: null,
+      tls: url.startsWith("rediss://") ? {} : undefined,
+    });
     connection.on("error", (err) => console.error("[Redis] Error:", err));
     connection.on("connect", () => console.log("[Redis] Connected"));
   }
